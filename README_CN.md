@@ -1,6 +1,10 @@
-# qq-history-recovery
+# QQ 聊天记录恢复
 
-把你自己的 QQ 聊天记录从腾讯存放它的每一个地方恢复出来,整理成结构化 JSON。这个仓库既是工具,也是一本实战笔记:完整的逆向过程和一路踩过的每一个环境坑都写在 `docs/JOURNEY.md` 里,好让下一个人绕开这些墙。
+[English](README.md)
+
+用 Python 把你自己在桌面版 QQNT 或安卓经典版 QQ 里的文字聊天记录导出为 JSON Lines。
+
+QQNT 解码器读取已解密的 `nt_msg.db` 副本，每条文字消息写一行。默认只导出私聊，加上 `--groups` 可一并导出群聊。Windows 经典版 QQ 的 `Msg3.0.db` 仍在[开发计划](ROADMAP.md)中。
 
 聊天记录是私有数据,绝不进这个仓库。仓里只有合成 fixture,数据边界闸门强制这一点。代码和文档里出现的每一个账号和密钥都是占位符。
 
@@ -12,7 +16,7 @@ QQ 把同样的会话存成三种形态,完整度并不相等。
 
 桌面经典版存 `Msg3.0.db`,消息管理器导出 `.bak`,两者都是腾讯的 SQLCipher 变体,密钥来自运行中的经典客户端。如果只装了 QQNT,这条密钥路走不通,因为 QQNT 不加载经典版的密钥模块。
 
-桌面 QQNT 版存 `nt_qq\nt_db\nt_msg.db`,一个约两 GB、含多年历史的 SQLCipher 库。这才是真正能交付完整历史的档案,也是本仓的主路。
+桌面版 QQNT 的本地聊天记录存在 `nt_qq\nt_db\nt_msg.db` 里。三种数据库的格式差异见[研究笔记](docs/JOURNEY.md)。
 
 ## QQNT 全流程
 

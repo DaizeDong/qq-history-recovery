@@ -1,14 +1,17 @@
-# qq-history-recovery
+# QQ Chat History Recovery
 
-Recover your own QQ chat history from every place Tencent keeps it, and turn it into structured JSON.
-This repository is both a set of tools and a field notebook: the full reverse engineering journey and
-every environment trick that cost real time are written down in `docs/JOURNEY.md`, so the next person
-skips the walls this one hit.
+[简体中文](README_CN.md)
+
+Export text messages from your own desktop QQNT or classic Android QQ chat history to JSON Lines with Python.
+
+The QQNT decoder reads a decrypted copy of `nt_msg.db` and writes one record per text message.
+It exports direct messages by default. Add `--groups` to include group chats.
+Support for classic Windows QQ archives (`Msg3.0.db`) is [planned](ROADMAP.md).
 
 Chat history is private data. It never enters this repository. Only synthetic fixtures ship, and a data
 boundary gate enforces it. Every account number and key in the code and docs is a placeholder.
 
-## The three stores
+## The Three Stores
 
 QQ keeps the same conversations in three different shapes, and they are not equal in completeness.
 
@@ -20,10 +23,10 @@ The desktop classic client keeps `Msg3.0.db`, and the message manager exports `.
 Tencent SQLCipher variant whose key comes from a running classic client. If only QQNT is installed, this
 key route is not available, because QQNT does not load the classic key module.
 
-The desktop QQNT client keeps `nt_qq\nt_db\nt_msg.db`, a two gigabyte SQLCipher database with years of
-history. This is the archive that actually delivers, and it is the main path here.
+The desktop QQNT client stores its local message history in `nt_qq\nt_db\nt_msg.db`.
+The [format notes](docs/JOURNEY.md) document how the three stores differ.
 
-## The QQNT pipeline, end to end
+## Export Desktop QQNT Messages
 
 First get the key. QQNT issues a sixteen character SQLCipher key at login and keeps it only in memory.
 The QQBackup project's Windows key extractor reads it by launching the client under a debugger with a
@@ -45,7 +48,7 @@ every page's HMAC, and refuses to write a corrupt database. `qqnt_decode.py` rea
 database, pulls each message's text out of the protobuf content column, decides who sent it, and writes
 one JSON record per text message. It writes only outside this repository, since the output is data.
 
-## Putting names on the messages
+## Match Messages to Contact Names
 
 A decoded message identifies the other party only by a QQNT uid like `u_SyntheticUid0000000000`, which no human can read. The names live in `profile_info.db`, the sibling file in the same `nt_qq\nt_db\` directory, in the same wrapped SQLCipher format under the same key, so the same decryptor opens it.
 
@@ -55,13 +58,13 @@ python tools/qqnt_contacts.py --db profile_info.db --key "<16 char key>" --out ~
 
 That writes a plain JSON mapping of uid to name, taking the owner's private remark for a contact when there is one, the contact's nickname otherwise, and leaving the raw uid in place when there is neither, since an unresolved id is better than a wrong name. Add `--friends-only` to keep just the accepted friends. The decrypted copy of the profile database is deleted after extraction unless you pass `--keep-plain`, the key is read from the command line or `$QQNT_KEY` and never written to a file, and the mapping is real identity data so it is written outside this repository like every other output here.
 
-## The mobile pipeline
+## Export Android QQ Messages
 
 For the mobile store, `tools/qq_pull.py` pulls the database over adb, `tools/qq_keyfind.py` bootstraps
 the repeating XOR key from the running client with frida 16, and `tools/qq_decode.py` decodes it
 offline. See `docs/JOURNEY.md` for the period trap that makes the key look unrecoverable when it is not.
 
-## The import monitor
+## The Import Monitor
 
 `tools/qq_import_monitor.py` attaches to the phone client during a desktop to phone migration and logs
 what its native backup library decrypts. It is how we learned that the import carries only file records
@@ -75,7 +78,7 @@ tools (frida 17 removed the Java bridge and cannot hook the Android client). The
 the PowerShell script from the QQBackup project and needs the QQNT client installed. Run the offline
 decode and parse steps with QQ closed, on a copy of the database, never on the original.
 
-## Data boundary
+## Data Boundary
 
 Pulled databases, decrypted stores, and decoded output are all real run output. They are declared in
 `.dataclass.json` and versioned only in the PRIVATE companion. Tests run against synthetic protobuf messages and a synthetic
