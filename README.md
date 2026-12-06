@@ -2,7 +2,7 @@
 
 [简体中文](README_CN.md)
 
-Export text messages from your own desktop QQNT or classic Android QQ chat history to JSON Lines with Python.
+Export your own Windows QQNT or classic Android QQ text messages to JSON Lines with Python. Android extraction requires a rooted device or emulator.
 
 The QQNT decoder reads a decrypted copy of `nt_msg.db` and writes one record per text message.
 It exports direct messages by default. Add `--groups` to include group chats.

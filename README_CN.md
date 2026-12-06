@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-用 Python 把你自己在桌面版 QQNT 或安卓经典版 QQ 里的文字聊天记录导出为 JSON Lines。
+用 Python 把你自己的 Windows QQNT 文字消息，或已 root 的安卓设备、模拟器上的经典版 QQ 文字消息导出为 JSON Lines。
 
 QQNT 解码器读取已解密的 `nt_msg.db` 副本，每条文字消息写一行。默认只导出私聊，加上 `--groups` 可一并导出群聊。Windows 经典版 QQ 的 `Msg3.0.db` 仍在[开发计划](ROADMAP.md)中。
 
